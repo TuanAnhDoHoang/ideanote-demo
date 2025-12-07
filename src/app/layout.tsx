@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
+import { ProjectProvider } from '@/contexts/project-context';
+import { AuthProvider } from '@/contexts/auth-context';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -21,9 +23,14 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap"
           rel="stylesheet"
         />
+       <link rel="icon" type="image/x-icon" href="ideanote_logo.ico"></link> 
       </head>
       <body className="font-body antialiased">
-        {children}
+        <AuthProvider>
+          <ProjectProvider>
+            {children}
+          </ProjectProvider>
+        </AuthProvider>
         <Toaster />
       </body>
     </html>

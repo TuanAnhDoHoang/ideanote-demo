@@ -7,14 +7,40 @@ import * as React from 'react';
 type CodeEditorProps = {
   code: string;
   isLoading: boolean;
+  onCodeChange?: (code: string) => void;
 };
 
-export function CodeEditor({ code, isLoading }: CodeEditorProps) {
+export function CodeEditor({ code, isLoading, onCodeChange }: CodeEditorProps) {
   const [currentCode, setCurrentCode] = React.useState(code);
+  const saveTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
   React.useEffect(() => {
     setCurrentCode(code);
   }, [code]);
+
+  const handleCodeChange = (value: string) => {
+    setCurrentCode(value);
+    
+    // Clear existing timeout
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    // Auto-save after 2 seconds
+    if (onCodeChange) {
+      saveTimeoutRef.current = setTimeout(() => {
+        onCodeChange(value);
+      }, 2000);
+    }
+  };
+
+  React.useEffect(() => {
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, []);
 
   if (isLoading) {
     return (
@@ -35,7 +61,7 @@ export function CodeEditor({ code, isLoading }: CodeEditorProps) {
   return (
     <Textarea
       value={currentCode}
-      onChange={(e) => setCurrentCode(e.target.value)}
+      onChange={(e) => handleCodeChange(e.target.value)}
       placeholder={
         !code ? 'Click "Generate Prototype" to see code here.' : ''
       }

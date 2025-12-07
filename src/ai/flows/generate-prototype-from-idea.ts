@@ -42,7 +42,7 @@ const generatePrototypePrompt = ai.definePrompt({
 
   Idea Description: {{{ideaDescription}}}
 
-  The prototype should include front-end code (using NextJS and Tailwind) and back-end stubs.
+  The prototype should include front-end code (HTML and Tailwind and JavaScript) in a single file.
   Focus on creating a functional UI with basic interactivity.
   The generated code must be complete and ready to run without any additional modifications.
   Return only the code.
