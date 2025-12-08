@@ -9,13 +9,13 @@
  * - Manage encryption with Seal (Sui stack)
  */
 
+import type { SuiSignAndExecuteTransaction } from '@mysten/wallet-standard';
 export interface WalrusStorageOptions {
   files: {
     filename: string;
     content: string;
     path: string;
   }[];
-  encryptionKey?: string;
 }
 
 export interface WalrusSiteOptions {
@@ -31,13 +31,12 @@ export interface WalrusSiteOptions {
  * Store files on Walrus decentralized storage
  */
 export async function storeOnWalrus(
-  options: WalrusStorageOptions
+  options: WalrusStorageOptions,
+  address: string,
+  signAndExecuteTransaction: typeof SuiSignAndExecuteTransaction,
 ): Promise<string> {
-  // TODO: Implement Walrus storage integration
-  // This should:
-  // 1. Upload files to Walrus
-  // 2. Encrypt with Seal if encryptionKey provided
-  // 3. Return storage ID
+
+  // TODO: process `results` to derive and return a real storage ID
   throw new Error('Walrus storage not yet implemented');
 }
 

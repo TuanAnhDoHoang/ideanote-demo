@@ -18,15 +18,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-// import {
-//   Dialog,
-//   DialogContent,
-//   DialogDescription,
-//   DialogFooter,
-//   DialogHeader,
-//   DialogTitle,
-//   DialogTrigger,
-// } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -41,6 +32,8 @@ import {
   generatePrototypeAction,
 } from '@/app/actions';
 import { Skeleton } from '../ui/skeleton';
+import { useCurrentAccount} from '@mysten/dapp-kit';
+import StoreWalrusButton from '@/server/walrus/storeWalrusButton';
 
 export function IdeaView({ project }: { project: Project }) {
   const { toast } = useToast();
@@ -50,7 +43,6 @@ export function IdeaView({ project }: { project: Project }) {
   );
   const [guidedQuestions, setGuidedQuestions] = React.useState<string[]>([]);
   const [prototypeCode, setPrototypeCode] = React.useState('');
-  // const [previewPrototype, setPreviewPrototype] = React.useState(false);
   const [isLoadingQuestions, setIsLoadingQuestions] = React.useState(false);
   const [isLoadingPrototype, setIsLoadingPrototype] = React.useState(false);
   const [isSaving, setIsSaving] = React.useState(false);
@@ -60,46 +52,17 @@ export function IdeaView({ project }: { project: Project }) {
   const saveTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
   const handleOpenPreview = () => {
     if (prototypeCode) {
-      // 1. Mở một cửa sổ/tab trống mới
       const previewWindow = window.open('/preview?code=' + encodeURIComponent(prototypeCode), '_blank');
-
-      // 2. Ghi nội dung HTML vào document của cửa sổ mới
       if (previewWindow) {
-        // Mở document
         previewWindow.document.open();
-
-        // Ghi chuỗi HTML (prototypeCode) vào
         previewWindow.document.write(prototypeCode);
-
-        // Đóng document để trình duyệt biên dịch và render
         previewWindow.document.close();
       }
     }
   };
-  // const handleOpenPreview = () => {
-  //   if (prototypeCode) {
-  //     // 1. Tạo iframe
-  //     const iframe = document.createElement('iframe');
+  //sui
+  const currAccount = useCurrentAccount();
 
-  //     // 2. Thiết lập thuộc tính sandbox để vô hiệu hóa script
-  //     //    Chỉ cho phép: hiển thị (allow-forms, allow-modals, v.v. nếu cần)
-  //     iframe.setAttribute('sandbox', 'allow-popups');
-  //     iframe.style.width = '100%';
-  //     iframe.style.height = '600px';
-
-  //     // 3. Chèn iframe vào DOM của trang hiện tại (ví dụ: vào một div container)
-  //     if (document.getElementById('preview-container')) {
-  //       document.getElementById('preview-container')?.appendChild(iframe);
-  //     }
-
-  //     // 4. Ghi nội dung vào iframe
-  //     const iframeDoc = iframe.contentWindow.document;
-  //     iframeDoc.open();
-  //     iframeDoc.write(prototypeCode);
-  //     iframeDoc.close();
-  //   }
-  // };
-  
   // Load saved data when project changes
   React.useEffect(() => {
     const loadProjectData = async () => {
@@ -298,9 +261,16 @@ export function IdeaView({ project }: { project: Project }) {
     }
   };
 
-  // const handleOpenPreview = () => {
-  //   setPreviewPrototype(true);  
-  // };
+  const handleDeploy = async () => {
+    if (!isAuthenticated || !token || !currAccount) {
+      toast({
+        variant: 'destructive',
+        title: 'Not Authenticated',
+        description: 'Please login to deploy your project.',
+      });
+      return;
+    }
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -348,17 +318,17 @@ export function IdeaView({ project }: { project: Project }) {
               <Save className="h-4 w-4" />
             )}
           </Button>
-          <Button
+          {/* <Button
             variant="outline"
-            onClick={() =>
-              toast({
-                title: 'Hosted on Walrus',
-                description: 'Your prototype is now live (simulated).',
-              })
-            }
+            onClick={handleDeploy}
           >
             <Rocket />
-          </Button>
+          </Button> */}
+          <StoreWalrusButton options={{ files: [{
+            filename: project.name + '_prototype.html',
+            content: prototypeCode,
+            path: `${project.name}/prototype.html`,
+          }] }} />
         </div>
       </header>
 
@@ -475,16 +445,16 @@ export function IdeaView({ project }: { project: Project }) {
                       <iframe src={prototypeCode} className="w-full h-full" />
                     </div>
                   ) : */}
-                    <CodeEditor
-                      code={prototypeCode}
-                      isLoading={isLoadingPrototype}
-                      onCodeChange={async (code) => {
-                        setPrototypeCode(code);
-                        if (isAuthenticated && token && project.id) {
-                          await saveProject({ prototypeCode: code });
-                        }
-                      }}
-                    />
+                  <CodeEditor
+                    code={prototypeCode}
+                    isLoading={isLoadingPrototype}
+                    onCodeChange={async (code) => {
+                      setPrototypeCode(code);
+                      if (isAuthenticated && token && project.id) {
+                        await saveProject({ prototypeCode: code });
+                      }
+                    }}
+                  />
                   {/* } */}
                 </CardContent>
               </Card>
@@ -501,4 +471,5 @@ export function IdeaView({ project }: { project: Project }) {
       />
     </div>
   );
+
 }

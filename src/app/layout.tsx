@@ -23,7 +23,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap"
           rel="stylesheet"
         />
-       <link rel="icon" type="image/x-icon" href="ideanote_logo.ico"></link> 
+        <link rel="icon" type="image/x-icon" href="ideanote_logo.ico"></link>
       </head>
       <body className="font-body antialiased">
         <AuthProvider>

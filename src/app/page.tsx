@@ -4,8 +4,13 @@ import { IdeaView } from '@/components/ideanote/idea-view';
 import { Dashboard } from '@/components/ideanote/dashboard';
 import { useProjects } from '@/contexts/project-context';
 import { useSearchParams } from 'next/navigation';
+//sui
+import '@mysten/dapp-kit/dist/index.css';
+import { SuiClientProvider, WalletProvider } from '@mysten/dapp-kit';
+import { getFullnodeUrl } from '@mysten/sui/client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-export default function Home() {
+function App() {
   const searchParams = useSearchParams();
   const currentProjectId = searchParams?.get('project');
   const { projects, isLoading } = useProjects();
@@ -47,3 +52,25 @@ export default function Home() {
     </IdeaNoteLayout>
   );
 }
+
+const queryClient = new QueryClient();
+const networks = {
+  testnet: { url: getFullnodeUrl('testnet') },
+  mainnet: { url: getFullnodeUrl('mainnet') },
+}
+
+const Home = () => {
+  return (
+    <QueryClientProvider client={queryClient}>
+			<SuiClientProvider networks={networks} defaultNetwork="testnet">
+				<WalletProvider autoConnect>
+					<App />
+				</WalletProvider>
+			</SuiClientProvider>
+		</QueryClientProvider>
+  );
+};
+
+export default Home;
+
+

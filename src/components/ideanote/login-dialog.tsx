@@ -15,6 +15,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { useAuth } from '@/contexts/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { Wallet, Key, LoaderCircle } from 'lucide-react';
+import { ConnectModal, useCurrentAccount } from '@mysten/dapp-kit';
+import type { WalletAccount } from '@mysten/wallet-standard';
 
 interface LoginDialogProps {
   open: boolean;
@@ -37,7 +39,12 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
   const [registerPassword, setRegisterPassword] = React.useState('');
 
   // Web3 login
-  const [walletAddress, setWalletAddress] = React.useState('');
+  const currentAccount = useCurrentAccount();
+  const [isOpenWalletConnect, setOpenWalletConnect] = React.useState(false);
+
+  React.useEffect(() => {
+
+  }, [currentAccount]);
 
   const handleTraditionalLogin = async () => {
     if (!username || !password) {
@@ -102,14 +109,38 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
     }
   };
 
-  const handleWeb3Login = async () => {
+  React.useEffect(() => {
+    if (currentAccount) {
+      handleWeb3Login(currentAccount);
+    }
+  }, [currentAccount])
+  const handleWeb3Login = async (currentAccount: WalletAccount) => {
     // TODO: Implement Sui wallet connection
     // This should connect to Sui wallet and get the address
-    toast({
-      variant: 'destructive',
-      title: 'Not Implemented',
-      description: 'Web3 wallet login will be implemented with Sui SDK',
-    });
+    if (currentAccount) {
+      setIsLoading(true);
+      try {
+        await login('web3', { walletAddress: currentAccount.address });
+        toast({
+          title: 'Success',
+          description: 'Logged in successfully',
+        });
+        onOpenChange(false);
+      } catch (error: any) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: error.message || 'Login failed',
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    // toast({
+    //   variant: 'destructive',
+    //   title: 'Not Implemented',
+    //   description: 'Web3 wallet login will be implemented with Sui SDK',
+    // });
   };
 
   const handleEnokiLogin = async () => {
@@ -120,6 +151,10 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
       description: 'Enoki passkey login will be implemented with Enoki SDK',
     });
   };
+
+  const handleOpenWalletConnect = () => {
+    setOpenWalletConnect(true);
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -140,6 +175,15 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
             <TabsTrigger value="web3">
               <Wallet className="h-4 w-4 mr-2" />
               Wallet
+              {isOpenWalletConnect &&
+                <ConnectModal
+                  trigger={
+                    <button disabled={!!currentAccount}> {currentAccount ? 'Connected' : 'Connect'}</button>
+                  }
+                  open={isOpenWalletConnect}
+                  onOpenChange={() => setOpenWalletConnect(false)}
+                />
+              }
             </TabsTrigger>
             <TabsTrigger value="enoki">
               <Key className="h-4 w-4 mr-2" />
@@ -241,7 +285,7 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
                 Connect your Sui wallet to login
               </p>
               <Button
-                onClick={handleWeb3Login}
+                onClick={handleOpenWalletConnect}
                 disabled={isLoading}
                 className="w-full"
                 variant="outline"
