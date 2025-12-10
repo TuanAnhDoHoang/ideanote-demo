@@ -133,6 +133,7 @@ const StoreWalrusButton = ({ options }: { options: WalrusStorageOptions }) => {
                     },
                 },
             });
+            
             setTuskyInstance(tusky);
 
             //get vault list of user
