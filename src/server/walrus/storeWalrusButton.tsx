@@ -33,11 +33,10 @@ const StoreWalrusButton = ({ options }: { options: WalrusStorageOptions }) => {
     const [vaultPassword, setVaultPassword] = useState<string | null>(null);
     const [vaults, setVaults] = useState<string[]>([]);
     const [tuskyInstance, setTuskyInstance] = useState<Tusky | null>(null);
+    const { mutateAsync: signPersonalMessage } = useSignPersonalMessage();
 
     //display
     const [mode, setMode] = useState<'select' | 'create'>('select');
-
-    const { mutate: signPersonalMessage } = useSignPersonalMessage();
 
     const handleStoreOnWalrus = async () => {
         if (currAccount) {
@@ -47,20 +46,26 @@ const StoreWalrusButton = ({ options }: { options: WalrusStorageOptions }) => {
             setResult(null);
 
             try {
-                const tusky = tuskyInstance || new Tusky({
-                    wallet: {
-                        signPersonalMessage,
-                        account: {
-                            address: currAccount.address,
-                            publicKey: new Uint8Array(currAccount.publicKey),
+                let tusky: Tusky;
+                if (tuskyInstance) {
+                    tusky = tuskyInstance;
+                }
+                else{
+                    tusky = new Tusky({
+                        wallet: {
+                            signPersonalMessage,
+                            account: {
+                                address: currAccount.address,
+                                publicKey: new Uint8Array(currAccount.publicKey),
+                            },
                         },
-                    },
-                });
+                    });
 
+                    await tusky.auth.signIn();
+                }
                 // sign-in to Tusky (this will prompt the wallet & ask for user signature)
-                await tusky.auth.signIn();
                 // const tusky = new Tusky({
-                //     apiKey: '445e0450-52c5-43c9-83ee-33ab60f13a41',
+                //     apiKey: '',
                 // });
 
                 if (vaultPassword) {
@@ -124,22 +129,25 @@ const StoreWalrusButton = ({ options }: { options: WalrusStorageOptions }) => {
 
     const handleUpload = async () => {
         if (currAccount) {
-            const tusky = new Tusky({
-                wallet: {
-                    signPersonalMessage,
-                    account: {
-                        address: currAccount.address,
-                        publicKey: new Uint8Array(currAccount.publicKey),
+            try {
+                const tusky = new Tusky({
+                    wallet: {
+                        signPersonalMessage,
+                        account: {
+                            address: currAccount.address,
+                            publicKey: new Uint8Array(currAccount.publicKey),
+                        },
                     },
-                },
-            });
-            
-            setTuskyInstance(tusky);
+                });
+                // sign-in to Tusky (this will prompt the wallet & ask for user signature)
+                await tusky.auth.signIn();
 
-            //get vault list of user
-            const vaults = await tusky.vault.listAll();
-            setVaults(vaults.map(v => v.name));
-            setIsStoringDialogOpen(true);
+                //get vault list of user
+                const vaults = await tusky.vault.listAll();
+                setVaults(vaults.map(v => v.name));
+                setIsStoringDialogOpen(true);
+            }
+            catch (e) { console.error("Error beforce upload process: ", e) };
         }
     }
     return (
@@ -158,7 +166,7 @@ const StoreWalrusButton = ({ options }: { options: WalrusStorageOptions }) => {
                 <Button>
                     <a href={result} target="_blank" rel="noopener noreferrer"
                         className="text-sm text-blue-600 underline">
-                        Mở Vault đã upload
+                        Open uploaded vault
                     </a>
                 </Button>
             )}
@@ -170,7 +178,7 @@ const StoreWalrusButton = ({ options }: { options: WalrusStorageOptions }) => {
                     <DialogHeader>
                         <DialogTitle>Mở Vault đã upload</DialogTitle>
                         <DialogDescription>
-                            Nhập thông tin để mở vault đã upload
+                            Fill vault infomation
                         </DialogDescription>
                     </DialogHeader>
 

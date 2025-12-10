@@ -22,8 +22,10 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const id = params.id;
+
     const project = await Project.findOne({
-      _id: params.id,
+      _id: id,
       userId,
     });
 
