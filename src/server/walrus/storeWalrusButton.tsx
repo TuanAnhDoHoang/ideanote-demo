@@ -63,6 +63,7 @@ const StoreWalrusButton = ({ options }: { options: WalrusStorageOptions }) => {
 
                     await tusky.auth.signIn();
                 }
+                
                 // sign-in to Tusky (this will prompt the wallet & ask for user signature)
                 // const tusky = new Tusky({
                 //     apiKey: '',
