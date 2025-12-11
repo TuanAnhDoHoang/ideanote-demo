@@ -364,7 +364,7 @@ export function IdeaView({ project }: { project: Project }) {
                   <CardContent>
                     <Textarea
                       placeholder="e.g., A DeFi lending platform for niche digital assets..."
-                      className="min-h-[200px] text-base"
+                      className="min-h-[500px] text-base"
                       value={ideaDescription}
                       onChange={(e) => handleSetIdeaDescription(e.target.value)}
                     />
