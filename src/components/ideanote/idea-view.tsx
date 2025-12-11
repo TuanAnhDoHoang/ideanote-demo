@@ -32,7 +32,7 @@ import {
   generatePrototypeAction,
 } from '@/app/actions';
 import { Skeleton } from '../ui/skeleton';
-import { useCurrentAccount} from '@mysten/dapp-kit';
+import { useCurrentAccount } from '@mysten/dapp-kit';
 import StoreWalrusButton from '@/server/walrus/storeWalrusButton';
 
 export function IdeaView({ project }: { project: Project }) {
@@ -274,7 +274,7 @@ export function IdeaView({ project }: { project: Project }) {
 
   return (
     <div className="flex flex-col h-full">
-      <header className="flex items-center justify-between p-4 border-b bg-card">
+      <header className="flex flex-col md:flex-row items-start md:items-center justify-between p-4 border-b bg-card gap-4">
         <div className="flex flex-col">
           <h2 className="text-2xl font-bold font-headline">{project.name}</h2>
           {lastSaved && (
@@ -283,7 +283,7 @@ export function IdeaView({ project }: { project: Project }) {
             </p>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-start gap-2 md:flex-row md:center flex-col ">
           {!isPaid && (
             <Button
               variant="default"
@@ -306,29 +306,34 @@ export function IdeaView({ project }: { project: Project }) {
               Payment Complete
             </Button>
           )}
-          <Button
-            variant="outline"
-            onClick={handleManualSave}
-            disabled={isSaving || !isAuthenticated}
-            title={isAuthenticated ? 'Save project' : 'Login to save'}
-          >
-            {isSaving ? (
-              <LoaderCircle className="h-4 w-4 animate-spin" />
-            ) : (
-              <Save className="h-4 w-4" />
-            )}
-          </Button>
-          {/* <Button
+          <div className='flex items-center gap-2'>
+            <Button
+              variant="outline"
+              onClick={handleManualSave}
+              disabled={isSaving || !isAuthenticated}
+              title={isAuthenticated ? 'Save project' : 'Login to save'}
+            >
+              {isSaving ? (
+                <LoaderCircle className="h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="h-4 w-4" />
+              )}
+            </Button>
+            {/* <Button
             variant="outline"
             onClick={handleDeploy}
           >
             <Rocket />
           </Button> */}
-          <StoreWalrusButton options={{ files: [{
-            filename: project.name + '_prototype.html',
-            content: prototypeCode,
-            path: `${project.name}/prototype.html`,
-          }] }} />
+            <StoreWalrusButton options={{
+              files: [{
+                filename: project.name + '_prototype.html',
+                content: prototypeCode,
+                path: `${project.name}/prototype.html`,
+              }]
+            }} />
+          </div>
+
         </div>
       </header>
 
