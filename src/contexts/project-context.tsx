@@ -7,7 +7,8 @@ import { useAuth } from './auth-context';
 interface ProjectContextType {
   projects: Project[];
   setProjects: React.Dispatch<React.SetStateAction<Project[]>>;
-  updateProject: (id: string, updates: Partial<Project>) => void;
+  updateProject: (id: string, updates: Partial<Project>) => Promise<void>;
+  deleteProject: (id: string) => Promise<void>;
   addProject: (project: Project) => void;
   isLoading: boolean;
   refreshProjects: () => Promise<void>;
@@ -22,7 +23,6 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const [projects, setProjects] = React.useState<Project[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
-  // Load projects from API
   const loadProjects = React.useCallback(async () => {
     if (!isAuthenticated || !token) {
       setProjects([]);
@@ -57,18 +57,52 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     }
   }, [isAuthenticated, token]);
 
-  // Load projects when authenticated state changes
   React.useEffect(() => {
     loadProjects();
   }, [loadProjects]);
 
   const updateProject = React.useCallback(
-    (id: string, updates: Partial<Project>) => {
-      setProjects((prev) =>
-        prev.map((p) => (p.id === id ? { ...p, ...updates } : p))
-      );
+    async (id: string, updates: Partial<Project>) => {
+      if (!token) return;
+      try {
+        const response = await fetch(`/api/projects/${id}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(updates),
+        });
+        if (response.ok) {
+          setProjects((prev) =>
+            prev.map((p) => (p.id === id ? { ...p, ...updates } : p))
+          );
+        }
+      } catch (error) {
+        console.error('Error updating project:', error);
+      }
     },
-    []
+    [token]
+  );
+
+  const deleteProject = React.useCallback(
+    async (id: string) => {
+      if (!token) return;
+      try {
+        const response = await fetch(`/api/projects/${id}`, {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (response.ok) {
+          setProjects((prev) => prev.filter((p) => p.id !== id));
+        }
+      } catch (error) {
+        console.error('Error deleting project:', error);
+      }
+    },
+    [token]
   );
 
   const addProject = React.useCallback((project: Project) => {
@@ -85,6 +119,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
         projects,
         setProjects,
         updateProject,
+        deleteProject,
         addProject,
         isLoading,
         refreshProjects,
@@ -102,4 +137,3 @@ export function useProjects() {
   }
   return context;
 }
-

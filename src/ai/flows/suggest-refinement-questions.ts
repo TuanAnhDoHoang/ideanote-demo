@@ -7,8 +7,8 @@
  * - SuggestRefinementQuestionsOutput - The return type for the suggestRefinementQuestions function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
 
 const SuggestRefinementQuestionsInputSchema = z.object({
   ideaDescription: z.string().describe('The description of the idea.'),
@@ -34,11 +34,11 @@ export async function suggestRefinementQuestions(
 
 const prompt = ai.definePrompt({
   name: 'suggestRefinementQuestionsPrompt',
-  input: {schema: SuggestRefinementQuestionsInputSchema},
-  output: {schema: SuggestRefinementQuestionsOutputSchema},
-  prompt: `You are an idea development assistant. Given the following idea description, suggest key questions and contributions that would help refine and mature the idea. Return the questions as a JSON array.
+  input: { schema: SuggestRefinementQuestionsInputSchema },
+  output: { schema: SuggestRefinementQuestionsOutputSchema },
+    prompt: `You are an idea development assistant. Given the following idea description, suggest key questions and contributions that would help refine and mature the idea. Return the questions as a JSON object with a "questions" property containing an array of strings.
 
-Idea Description: {{{ideaDescription}}} `,
+  Idea Description: {{{ideaDescription}}} `,
 });
 
 const suggestRefinementQuestionsFlow = ai.defineFlow(
@@ -49,6 +49,6 @@ const suggestRefinementQuestionsFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    return output ? output : {questions: ["Fail suggesting questions."]}
   }
 );

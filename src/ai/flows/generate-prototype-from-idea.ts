@@ -45,7 +45,7 @@ const generatePrototypePrompt = ai.definePrompt({
   The prototype should include front-end code (HTML and Tailwind and JavaScript) in a single file.
   Focus on creating a functional UI with basic interactivity.
   The generated code must be complete and ready to run without any additional modifications.
-  Return only the code.
+  Return the code as a JSON object with a "prototypeCode" property containing the code as a string.
 `,
 });
 
@@ -57,6 +57,6 @@ const generatePrototypeFromIdeaFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await generatePrototypePrompt(input);
-    return output!;
+    return output? output : {prototypeCode: "Fail generating prototype."};
   }
 );
