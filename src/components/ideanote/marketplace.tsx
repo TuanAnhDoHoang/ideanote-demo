@@ -11,8 +11,10 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClient } from '@mysten/dapp-kit';
 import { Transaction } from '@mysten/sui/transactions';
+import { KioskClient, KioskTransaction, Network, KioskOwnerCap } from '@mysten/kiosk';
 import { toast } from '@/hooks/use-toast';
 import { ListIdeaModal } from './list-idea-modal';
+import { MyKiosks } from './my-kiosks'; // Import the new component
 
 const placeholderIdeas = [
   {
@@ -267,6 +269,81 @@ export function Marketplace() {
     }
   }
 
+  const handlePurchaseIdeaStock = async (ideaId: string, kioskInfo: KioskInfo) => {
+  //   const item = {
+  //     itemType: '0x..::hero::Hero',
+  //     itemId: '0x..',
+  //     price: 100000n,
+  //     sellerKiosk: '0xSellerKiosk',
+  //   };
+  //   // Assume `kioskClient` and `cap` are supplied to the function as explained in the previous section.
+  //   const tx = new Transaction();
+  //   const kioskClient = new KioskClient({
+  //     client,
+  //     network: Network.TESTNET
+  //   });
+
+  //   const kioskTx = new KioskTransaction({ transaction: tx, kioskClient, cap: {
+  //     kioskId: kioskInfo.kioskId,
+  //     objectId: ideaId,
+  //   } as KioskOwnerCap});
+
+  //   await kioskTx.purchaseAndResolve({
+  //     itemType: item.itemType,
+  //     itemId: item.itemId,
+  //     price: item.price,
+  //     sellerKiosk: item.sellerKiosk,
+  //   });
+  //   kioskTx.finalize();
+  //   // Sign and execute transaction.
+  //   await signAndExecuteTransaction({ tx: tx });
+  }
+
+  const handleTakeFromKiosk = async (iteamId: string, kioskInfo: KioskInfo) => {
+    if (!currAccount) {
+      toast({
+        variant: 'destructive',
+        title: 'Wallet Login Required',
+        description: 'Please login by wallet to list your idea.',
+      });
+    }
+    else {
+      const pid = process.env.NEXT_PUBLIC_PACKAGE_ID;
+      const ideaType = `${pid}::ideanote_contract::Idea`;
+      let tx = new Transaction();
+
+      let itemId = tx.pure.id(iteamId);
+      let kioskArg = tx.object(kioskInfo.kioskId);
+      let kioskOwnerCapArg = tx.object(kioskInfo.kioskOwnerCap);
+
+      let item = tx.moveCall({
+        target: '0x2::kiosk::take',
+        arguments: [kioskArg, kioskOwnerCapArg, itemId],
+        typeArguments: [ideaType],
+      });
+      tx.transferObjects([item], currAccount.address);
+      signAndExecuteTransaction(
+        { transaction: tx },
+        {
+          async onSuccess(result) {
+            toast({
+              variant: 'default',
+              title: 'Remove Success',
+              description: `Your idea was removed successfully: ${result.digest}`,
+            })
+            await getExistKiosk();
+          },
+          onError(e) {
+            toast({
+              variant: 'destructive',
+              title: 'Remove Failure',
+              description: `Your idea was removed fail: ${e}`,
+            })
+          }
+        })
+    }
+  }
+
   return (
     <div className="flex flex-col items-center min-h-full p-4 sm:p-8 bg-gray-50/50">
       <div className="w-full max-w-7xl mx-auto">
@@ -314,6 +391,9 @@ export function Marketplace() {
             <CarouselNext className="right-4" />
           </Carousel>
         </div>
+
+        {/* My Kiosks Section */}
+        {currAccount && <MyKiosks kiosks={existKiosks} onDeleteIdeaStock={handleTakeFromKiosk} />}
 
         {/* Filter Toolbar */}
         <div className="mb-8 p-4 bg-white rounded-lg border border-gray-200/70 shadow-sm">
@@ -374,9 +454,9 @@ export function Marketplace() {
                 <h2 className="text-xl font-bold">{idea.name}</h2>
                 <p className="text-sm text-gray-600 mt-2 flex-grow">{idea.description}</p>
                 <div className="flex items-center text-sm text-gray-500 mt-4">
-                    <span className="bg-orange-100 text-orange-800 px-2 py-1 rounded-md text-xs font-medium">{idea.level}</span>
-                    <Clock className="ml-4 mr-1 h-4 w-4" />
-                    <span>{idea.updatedAt}</span>
+                  <span className="bg-orange-100 text-orange-800 px-2 py-1 rounded-md text-xs font-medium">{idea.level}</span>
+                  <Clock className="ml-4 mr-1 h-4 w-4" />
+                  <span>{idea.updatedAt}</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-gray-500 mt-4">
                   <Avatar className="h-8 w-8">
@@ -386,35 +466,38 @@ export function Marketplace() {
                   <div>
                     <span>{idea.author}</span>
                     <div className="flex items-center">
-                        <Star className="w-4 h-4 text-yellow-500 mr-1" /> {idea.rating} ({idea.reviews} reviews)
+                      <Star className="w-4 h-4 text-yellow-500 mr-1" /> {idea.rating} ({idea.reviews} reviews)
                     </div>
                   </div>
                 </div>
               </div>
               <div className="p-4 border-t flex justify-between items-center">
-                  <div className="text-2xl font-bold text-indigo-600">{idea.price}</div>
-                  <div className="flex items-center gap-2">
-                    <Link href={`/preview?code=${encodeURIComponent(idea.code)}`} target="_blank">
-                      <Button variant="outline" size="sm"><Eye className="mr-1.5 h-4 w-4" />View</Button>
-                    </Link>
-                    <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white"><ShoppingCart className="mr-1.5 h-4 w-4" />Buy</Button>
-                  </div>
+                <div className="text-2xl font-bold text-indigo-600">{idea.price}</div>
+                <div className="flex items-center gap-2">
+                  <Link href={`/preview?code=${encodeURIComponent(idea.code)}`} target="_blank">
+                    <Button variant="outline" size="sm"><Eye className="mr-1.5 h-4 w-4" />View</Button>
+                  </Link>
+                  <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white" onClick={handlePurchaseIdeaStock}>
+                    <ShoppingCart className="mr-1.5 h-4 w-4" />
+                    Buy
+                  </Button>
+                </div>
               </div>
               <div className="p-4 border-t flex justify-start items-center gap-4 text-sm text-gray-500">
-                  <div className="flex items-center gap-1">
-                      <Eye className="h-4 w-4" />
-                      <span>{idea.views}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                      <Heart className="h-4 w-4" />
-                      <span>{idea.likes}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                      <Download className="h-4 w-4" />
-                      <span>{idea.forks}</span>
-                  </div>
+                <div className="flex items-center gap-1">
+                  <Eye className="h-4 w-4" />
+                  <span>{idea.views}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Heart className="h-4 w-4" />
+                  <span>{idea.likes}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Download className="h-4 w-4" />
+                  <span>{idea.forks}</span>
+                </div>
               </div>
-          </Card>
+            </Card>
           ))}
         </div>
 
@@ -430,9 +513,9 @@ export function Marketplace() {
         </div>
 
       </div>
-      <ListIdeaModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
+      <ListIdeaModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
         kiosks={existKiosks}
         onListIdea={createAndListIdeaToMarket}
         choosenKiosk={choosenKiosk}
