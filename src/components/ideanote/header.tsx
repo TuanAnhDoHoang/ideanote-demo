@@ -25,6 +25,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { useProjects } from '@/contexts/project-context';
+import { toast } from '@/hooks/use-toast';
 
 interface HeaderProps {
   onNewProject: () => void;
@@ -104,6 +105,24 @@ export function Header({ onNewProject, onLogin, showSidebar, sidebarContent }: H
     });
   }
 
+  const handleCopyAddress = () => {
+    if (isAuthenticated && user) {
+      navigator.clipboard.writeText(user.walletAddress ?? user.username ?? '');
+      toast({
+        variant: 'default',
+        title: 'Copy success',
+        description: `Copy user ${user.walletAddress? 'address' : 'username'} successfully`,
+      })
+    }
+    else{
+      toast({
+        variant: 'destructive',
+        title: 'Copy failure',
+        description: `Copy failure`,
+      })
+    }
+  }
+
   const renderUserAuth = () => {
     return isAuthenticated ? (
       <>
@@ -113,11 +132,11 @@ export function Header({ onNewProject, onLogin, showSidebar, sidebarContent }: H
         <div className="flex items-center gap-3">
           <User className="h-8 w-8 rounded-full bg-gray-200 p-1" />
           <div>
-            <div className="font-medium text-sm truncate max-w-[100px]">
+            <div className="font-medium text-sm truncate max-w-[100px] hover:cursor-pointer" onClick={handleCopyAddress}>
               {user?.username || 'User'}
             </div>
             {user?.walletAddress && (
-              <div className="text-xs text-gray-500">
+              <div className="text-xs text-gray-500 hover:cursor-pointer" onClick={handleCopyAddress}>
                 {user.walletAddress.slice(0, 6)}...
                 {user.walletAddress.slice(-4)}
               </div>
@@ -139,17 +158,17 @@ export function Header({ onNewProject, onLogin, showSidebar, sidebarContent }: H
   return (
     <header className="flex items-center justify-between px-2 md:px-6 py-3 border-b bg-white sticky top-0 z-20">
       <div className="flex items-center gap-2 md:gap-4">
-      {isMobile && showSidebar && (
-            <Sheet>
-                <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                        <PanelLeft className="h-6 w-6" />
-                    </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="w-full">
-                    {sidebarContent}
-                </SheetContent>
-            </Sheet>
+        {isMobile && showSidebar && (
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <PanelLeft className="h-6 w-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-full">
+              {sidebarContent}
+            </SheetContent>
+          </Sheet>
         )}
         <Logo />
         <span className="font-bold text-lg hidden md:inline">IdeaNote</span>
@@ -165,27 +184,27 @@ export function Header({ onNewProject, onLogin, showSidebar, sidebarContent }: H
         {!isMobile && renderUserAuth()}
 
         {isMobile && (
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon">
-              <Menu className="h-6 w-6" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="right" className="w-full">
-            <SheetHeader>
-              <Logo />
-            </SheetHeader>
-            <div className="flex flex-col gap-4 py-8">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Menu className="h-6 w-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-full">
+              <SheetHeader>
+                <Logo />
+              </SheetHeader>
+              <div className="flex flex-col gap-4 py-8">
                 <nav className="flex flex-col gap-2">
-                    {renderNavLinks()}
+                  {renderNavLinks()}
                 </nav>
                 <div className="flex flex-col gap-4 border-t pt-4">
                   {renderUserAuth()}
                 </div>
-            </div>
-          </SheetContent>
-        </Sheet>
-      )}
+              </div>
+            </SheetContent>
+          </Sheet>
+        )}
       </div>
     </header>
   );
