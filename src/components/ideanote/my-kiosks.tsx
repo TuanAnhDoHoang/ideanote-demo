@@ -85,15 +85,12 @@ export function MyKiosks({ kiosks, onDeleteIdeaStock }: MyKiosksProps) {
       let ideaObjects: IdeaObject[] = [];
 
       const response = await client.getDynamicFields({ parentId: kioskId });
-      console.log("1.Get dynamic fields: ", response);
       const objectIds = response.data.filter((obj: any) => obj.objectType === ideaType).map((obj: any) => obj.objectId);
-      console.log("2.Get objectIds: ", objectIds);
       if (objectIds.length > 0) {
         const objects = await client.multiGetObjects({
           ids: objectIds,
           options: { showContent: true },
         });
-        console.log("3.Get objects: ", objects);
         ideaObjects = objects.map(obj => (obj.data?.content as any).fields);
       }
 

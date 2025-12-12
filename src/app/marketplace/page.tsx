@@ -8,6 +8,7 @@ import '@mysten/dapp-kit/dist/index.css';
 import { SuiClientProvider, WalletProvider } from '@mysten/dapp-kit';
 import { getFullnodeUrl } from '@mysten/sui/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import RegisterEnokiWallets from '@/components/enoki/registerEnoki';
 
 function App() {
   return (
@@ -27,6 +28,7 @@ const MarketplacePage = () => {
   return (
     <QueryClientProvider client={queryClient}>
 			<SuiClientProvider networks={networks} defaultNetwork="testnet">
+        <RegisterEnokiWallets/>
 				<WalletProvider autoConnect>
 					<App />
 				</WalletProvider>

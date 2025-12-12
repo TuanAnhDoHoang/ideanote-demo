@@ -8,7 +8,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
 //sui
 import '@mysten/dapp-kit/dist/index.css';
-import { SuiClientProvider, WalletProvider } from '@mysten/dapp-kit';
+import { SuiClientProvider, useAccounts, WalletProvider } from '@mysten/dapp-kit';
 import { getFullnodeUrl } from '@mysten/sui/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { ProjectSidebar } from '@/components/ideanote/project-sidebar';
 import { LoginDialog } from '@/components/ideanote/login-dialog';
+import RegisterEnokiWallets from '@/components/enoki/registerEnoki';
 
 function App() {
   const router = useRouter();
@@ -158,12 +159,12 @@ const networks = {
   testnet: { url: getFullnodeUrl('testnet') },
   mainnet: { url: getFullnodeUrl('mainnet') },
 }
-
 const Home = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <SuiClientProvider networks={networks} defaultNetwork="testnet">
-        <WalletProvider autoConnect>
+        <RegisterEnokiWallets/>
+        <WalletProvider>
           <App />
         </WalletProvider>
       </SuiClientProvider>

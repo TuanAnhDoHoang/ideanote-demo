@@ -85,11 +85,17 @@ export interface IdeaStock {
   ownerName: string;
   price: number;
 }
-
+//old
+// export interface KioskInfo {
+//   kioskId: string,
+//   kioskOwnerCap: string
+// }
+//new
 export interface KioskInfo {
   kioskId: string,
-  kioskOwnerCap: string
+  kioskOwnerCap: KioskOwnerCap
 }
+
 
 export function Marketplace() {
   const currAccount = useCurrentAccount();
@@ -122,30 +128,41 @@ export function Marketplace() {
       });
       try {
         //check if account has no kiosk, create new one
-        const response = await client.getOwnedObjects({
-          owner: currAccount.address,
-          filter: {
-            MatchAll: [{
-              StructType: '0x2::kiosk::KioskOwnerCap'
-            }]
-          },
-          options: {
-            showContent: true,
-          }
+        const kioskClient = new KioskClient({
+          client,
+          network: Network.TESTNET
         });
-
-        const existKiosks: {
-          kioskId: string,
-          kioskOwnerCap: string
-        }[] = response.data.map(k => {
-          if (k.data) {
-            return {
-              kioskId: ((k.data as any).content as { fields: { for: string } }).fields.for,
-              kioskOwnerCap: k.data?.objectId
-            }
-          }
-        }).filter(k => k !== undefined);
+        const ownedKiosks = await kioskClient.getOwnedKiosks({ address: currAccount.address });
+        const existKiosks = ownedKiosks.kioskOwnerCaps.map(k => ({
+          kioskId: k.kioskId,
+          kioskOwnerCap: k
+        }));
         setExistKiosks(existKiosks);
+
+        // const response = await client.getOwnedObjects({
+        //   owner: currAccount.address,
+        //   filter: {
+        //     MatchAll: [{
+        //       StructType: '0x2::kiosk::KioskOwnerCap'
+        //     }]
+        //   },
+        //   options: {
+        //     showContent: true,
+        //   }
+        // });
+
+        // const existKiosks: {
+        //   kioskId: string,
+        //   kioskOwnerCap: string
+        // }[] = response.data.map(k => {
+        //   if (k.data) {
+        //     return {
+        //       kioskId: ((k.data as any).content as { fields: { for: string } }).fields.for,
+        //       kioskOwnerCap: k.data?.objectId
+        //     }
+        //   }
+        // }).filter(k => k !== undefined);
+        // setExistKiosks(existKiosks);
         return existKiosks;
       }
       catch (e) {
@@ -243,7 +260,7 @@ export function Marketplace() {
           tx.pure.string(createdTime.toString()), //updatedTime == createdTime.
           //kiosk
           tx.object(choosenExistKiosk.kioskId),
-          tx.object(choosenExistKiosk.kioskOwnerCap)
+          tx.object(choosenExistKiosk.kioskOwnerCap.objectId)
         ],
       });
 
@@ -269,34 +286,52 @@ export function Marketplace() {
     }
   }
 
-  const handlePurchaseIdeaStock = async (ideaId: string, kioskInfo: KioskInfo) => {
-  //   const item = {
-  //     itemType: '0x..::hero::Hero',
-  //     itemId: '0x..',
-  //     price: 100000n,
-  //     sellerKiosk: '0xSellerKiosk',
-  //   };
-  //   // Assume `kioskClient` and `cap` are supplied to the function as explained in the previous section.
-  //   const tx = new Transaction();
-  //   const kioskClient = new KioskClient({
-  //     client,
-  //     network: Network.TESTNET
-  //   });
+  const getObjectById = async (id: string) => {
+    try {
+      const response = await client.getObject({
+        id,
+        options: {
+          showContent: true,
+        }
+      });
+      console.log("(*) From getObjectById: ", response);
+    }
+    catch (e) {
+      console.error(e);
+    }
 
-  //   const kioskTx = new KioskTransaction({ transaction: tx, kioskClient, cap: {
-  //     kioskId: kioskInfo.kioskId,
-  //     objectId: ideaId,
-  //   } as KioskOwnerCap});
+  }
+  const handlePurchaseIdeaStock = async (ideaId: string, ideaPrice: string) => {
+    /* Thực hiên lưu trữ NFT của mọi người vào database và hiển thị globa thay vì hardcode */
+    console.log('');
+    await getObjectById(ideaId);
 
-  //   await kioskTx.purchaseAndResolve({
-  //     itemType: item.itemType,
-  //     itemId: item.itemId,
-  //     price: item.price,
-  //     sellerKiosk: item.sellerKiosk,
-  //   });
-  //   kioskTx.finalize();
-  //   // Sign and execute transaction.
-  //   await signAndExecuteTransaction({ tx: tx });
+    // const pid = process.env.NEXT_PUBLIC_PACKAGE_ID;
+
+    // const item = {
+    //   itemType: `${pid}::ideanote_contract::Idea`,
+    //   itemId: ideaId,
+    //   price: ideaPrice,
+    //   sellerKiosk: '0xSellerKiosk',
+    // };
+    // // Assume `kioskClient` and `cap` are supplied to the function as explained in the previous section.
+    // const tx = new Transaction();
+    // const kioskClient = new KioskClient({
+    //   client,
+    //   network: Network.TESTNET
+    // });
+
+    // const kioskTx = new KioskTransaction({ transaction: tx, kioskClient, cap: kioskInfo.kioskOwnerCap });
+
+    // await kioskTx.purchaseAndResolve({
+    //   itemType: item.itemType,
+    //   itemId: item.itemId,
+    //   price: item.price,
+    //   sellerKiosk: item.sellerKiosk,
+    // });
+    // kioskTx.finalize();
+    // // Sign and execute transaction.
+    // await signAndExecuteTransaction({ tx: tx });
   }
 
   const handleTakeFromKiosk = async (iteamId: string, kioskInfo: KioskInfo) => {
@@ -309,19 +344,33 @@ export function Marketplace() {
     }
     else {
       const pid = process.env.NEXT_PUBLIC_PACKAGE_ID;
-      const ideaType = `${pid}::ideanote_contract::Idea`;
+      // const ideaType = `${pid}::ideanote_contract::Idea`;
       let tx = new Transaction();
 
-      let itemId = tx.pure.id(iteamId);
-      let kioskArg = tx.object(kioskInfo.kioskId);
-      let kioskOwnerCapArg = tx.object(kioskInfo.kioskOwnerCap);
+      // let itemId = tx.pure.id(iteamId);
+      // let kioskArg = tx.object(kioskInfo.kioskId);
+      // let kioskOwnerCapArg = tx.object(kioskInfo.kioskOwnerCap.objectId);
 
-      let item = tx.moveCall({
-        target: '0x2::kiosk::take',
-        arguments: [kioskArg, kioskOwnerCapArg, itemId],
-        typeArguments: [ideaType],
+      // let item = tx.moveCall({
+      //   target: '0x2::kiosk::take',
+      //   arguments: [kioskArg, kioskOwnerCapArg, itemId],
+      //   typeArguments: [ideaType],
+      // });
+      // tx.transferObjects([item], currAccount.address);
+
+
+
+      // idea_id: ID,
+      // kiosk: &mut Kiosk,
+      // kiosk_owner_cap: &KioskOwnerCap,
+      tx.moveCall({
+        target: `${pid}::ideanote_contract::take_from_kiosk_and_burn_idea`,
+        arguments: [
+          tx.pure.id(iteamId),
+          tx.object(kioskInfo.kioskId),
+          tx.object(kioskInfo.kioskOwnerCap.objectId)
+        ]
       });
-      tx.transferObjects([item], currAccount.address);
       signAndExecuteTransaction(
         { transaction: tx },
         {
@@ -477,7 +526,7 @@ export function Marketplace() {
                   <Link href={`/preview?code=${encodeURIComponent(idea.code)}`} target="_blank">
                     <Button variant="outline" size="sm"><Eye className="mr-1.5 h-4 w-4" />View</Button>
                   </Link>
-                  <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white" onClick={handlePurchaseIdeaStock}>
+                  <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white" onClick={() => handlePurchaseIdeaStock(idea.id, idea.price)}>
                     <ShoppingCart className="mr-1.5 h-4 w-4" />
                     Buy
                   </Button>
