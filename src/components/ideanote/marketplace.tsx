@@ -105,12 +105,9 @@ export function Marketplace() {
   const [choosenKiosk, setChoosenKiosk] = React.useState<KioskInfo>();
   const [isModalOpen, setIsModalOpen] = React.useState(false);
 
-
   React.useEffect(() => {
     getExistKiosk();
   }, [currAccount])
-
-  //TODO: crete a kiosk if has no kiosk first then set to state and proccess the idea to market
 
   //Get exist Kiosks for listing to user
   const getExistKiosk = async () => {
@@ -138,31 +135,6 @@ export function Marketplace() {
           kioskOwnerCap: k
         }));
         setExistKiosks(existKiosks);
-
-        // const response = await client.getOwnedObjects({
-        //   owner: currAccount.address,
-        //   filter: {
-        //     MatchAll: [{
-        //       StructType: '0x2::kiosk::KioskOwnerCap'
-        //     }]
-        //   },
-        //   options: {
-        //     showContent: true,
-        //   }
-        // });
-
-        // const existKiosks: {
-        //   kioskId: string,
-        //   kioskOwnerCap: string
-        // }[] = response.data.map(k => {
-        //   if (k.data) {
-        //     return {
-        //       kioskId: ((k.data as any).content as { fields: { for: string } }).fields.for,
-        //       kioskOwnerCap: k.data?.objectId
-        //     }
-        //   }
-        // }).filter(k => k !== undefined);
-        // setExistKiosks(existKiosks);
         return existKiosks;
       }
       catch (e) {
@@ -202,7 +174,7 @@ export function Marketplace() {
             title: 'Kiosk Created',
             description: `new Kiosk was created: ${result.digest}`,
           });
-          console.log(result.effects);
+          // console.log(result.effects);
           getExistKiosk(); // Refresh the kiosk list
         },
         onError(e) {
@@ -344,25 +316,7 @@ export function Marketplace() {
     }
     else {
       const pid = process.env.NEXT_PUBLIC_PACKAGE_ID;
-      // const ideaType = `${pid}::ideanote_contract::Idea`;
       let tx = new Transaction();
-
-      // let itemId = tx.pure.id(iteamId);
-      // let kioskArg = tx.object(kioskInfo.kioskId);
-      // let kioskOwnerCapArg = tx.object(kioskInfo.kioskOwnerCap.objectId);
-
-      // let item = tx.moveCall({
-      //   target: '0x2::kiosk::take',
-      //   arguments: [kioskArg, kioskOwnerCapArg, itemId],
-      //   typeArguments: [ideaType],
-      // });
-      // tx.transferObjects([item], currAccount.address);
-
-
-
-      // idea_id: ID,
-      // kiosk: &mut Kiosk,
-      // kiosk_owner_cap: &KioskOwnerCap,
       tx.moveCall({
         target: `${pid}::ideanote_contract::take_from_kiosk_and_burn_idea`,
         arguments: [

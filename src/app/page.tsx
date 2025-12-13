@@ -164,7 +164,7 @@ const Home = () => {
     <QueryClientProvider client={queryClient}>
       <SuiClientProvider networks={networks} defaultNetwork="testnet">
         <RegisterEnokiWallets/>
-        <WalletProvider>
+        <WalletProvider autoConnect={true}>
           <App />
         </WalletProvider>
       </SuiClientProvider>

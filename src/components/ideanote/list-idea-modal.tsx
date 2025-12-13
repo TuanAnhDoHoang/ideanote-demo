@@ -129,7 +129,9 @@ export function ListIdeaModal({
             <Label htmlFor="kiosk" className="text-right">
               Kiosk
             </Label>
-            {kiosks && kiosks.length > 0 ? (
+            {kiosks 
+            // && kiosks.length > 0 
+            && (
               <Select onValueChange={(value) => {
                 const selected = kiosks.find(k => k.kioskId === value);
                 if (selected) {
@@ -147,12 +149,13 @@ export function ListIdeaModal({
                   ))}
                 </SelectContent>
               </Select>
-            ) : (
+             )} 
+             {/* : ( */}
                 <div className="col-span-3">
-                    <p className="text-sm text-gray-500">You don't have any kiosks. </p>
-                    <Button variant="link" className="p-0 h-auto" onClick={createNewKiosk}>Create one now.</Button>
+                    {(!kiosks || kiosks.length === 0) && (<p className="text-sm text-gray-500">You don't have any kiosks. </p>)}
+                    <Button variant="link" className="p-0 h-auto" onClick={createNewKiosk}>Create a new kiosk now.</Button>
                 </div>
-            )}
+             {/* )} */}
           </div>
         </div>
         <DialogFooter>

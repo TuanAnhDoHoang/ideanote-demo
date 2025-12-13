@@ -150,6 +150,13 @@ const StoreWalrusButton = ({ options }: { options: WalrusStorageOptions }) => {
             }
             catch (e) { console.error("Error beforce upload process: ", e) };
         }
+        else{
+            toast({
+                variant: 'destructive',
+                title: 'Not Wallet found',
+                description: 'Please login by wallet to upload',
+            })
+        }
     }
     return (
         <div className="flex gap-2">
